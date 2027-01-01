@@ -213,6 +213,11 @@ export class SettingsTab extends PluginSettingTab {
 						},
 					},
 					{
+						name: "Preview headings",
+						desc: "Enter one heading per line, including the # marks (for example, ## journal). Leave blank to preview the whole note.",
+						control: { type: "textarea", key: "previewHeadings", rows: 3 },
+					},
+					{
 						name: "Show note title with previews",
 						desc: "Render the note title above the preview text, when showing note previews.",
 						control: { type: "toggle", key: "showNoteTitle" },

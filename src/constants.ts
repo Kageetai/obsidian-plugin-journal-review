@@ -49,6 +49,7 @@ export interface Settings {
 	dayMargin: number;
 	sortOrder: SortOrder;
 	previewLength: number;
+	previewHeadings: string;
 	useHumanize: boolean;
 	useCallout: boolean;
 	useQuote: boolean;
@@ -68,6 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
 	dayMargin: 0,
 	sortOrder: "desc",
 	previewLength: 100,
+	previewHeadings: "",
 	useHumanize: true,
 	useCallout: true,
 	useQuote: true,
