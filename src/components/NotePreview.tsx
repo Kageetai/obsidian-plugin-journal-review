@@ -1,7 +1,8 @@
 import { Keymap, MarkdownRenderer, TFile } from "obsidian";
 import { Ref } from "preact";
-import { useRef } from "preact/hooks";
+import { useEffect, useRef } from "preact/hooks";
 import useContext from "../hooks/useContext";
+import { selectPreviewSections } from "../noteSections";
 import NoteTitle from "./NoteTitle";
 
 interface Props {
@@ -12,16 +13,21 @@ const NotePreview = ({ note }: Props) => {
 	const { app, view, settings } = useContext();
 	const ref = useRef<HTMLDivElement | HTMLQuoteElement>(null);
 
-	void (async () => {
-		const slicedContent = (await app.vault.cachedRead(note))
-			// remove frontmatter
-			.replace(/---.*?---/s, "")
-			// remove custom regex
-			.replace(new RegExp(settings.noteMarkdownRegex, "sg"), "")
-			// restrict to chosen preview length
-			.substring(0, settings.previewLength);
+	useEffect(() => {
+		const filter = settings.previewHeadings.trim();
+		let version = 0;
+		const renderPreview = async () => {
+			const current = ++version;
+			const text = await app.vault.cachedRead(note);
+			if (!ref.current || current !== version) return;
 
-		if (ref.current) {
+			const headings = filter
+				? app.metadataCache.getFileCache(note)?.headings
+				: undefined;
+			const slicedContent = selectPreviewSections(text, headings, filter)
+				.replace(new RegExp(settings.noteMarkdownRegex, "sg"), "")
+				.substring(0, settings.previewLength);
+
 			// clear the element before rendering, otherwise it will append
 			ref.current.innerHTML = "";
 
@@ -32,8 +38,19 @@ const NotePreview = ({ note }: Props) => {
 				note.path,
 				view,
 			);
-		}
-	})();
+		};
+
+		const event = filter
+			? app.metadataCache.on("changed", (file) => {
+					if (file === note) void renderPreview();
+				})
+			: undefined;
+		void renderPreview();
+		return () => {
+			version++;
+			if (event) app.metadataCache.offref(event);
+		};
+	});
 
 	const onClick = (evt: MouseEvent) => {
 		const isMiddleButton = evt.button === 1;

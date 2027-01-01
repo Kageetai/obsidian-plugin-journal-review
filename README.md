@@ -85,6 +85,12 @@ Length of the preview text to show for each note
 
 **Default:** `200`
 
+### Preview headings
+
+To review just the journal section of a daily note, enter `## journal`. Match the heading's level and capitalization. Enter multiple headings on separate lines to show their contents, including subsections, in note order. The filtering regex and preview length apply to the combined text.
+
+If no heading matches, the preview text is empty. Leave this setting blank to preview the whole note as before.
+
 ### Open in new pane
 
 Open the notes in a new pane/tab by default
